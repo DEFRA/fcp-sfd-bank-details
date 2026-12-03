@@ -16,6 +16,7 @@ Core delivery platform Node.js Backend Template.
 - [API endpoints](#api-endpoints)
 - [Service to service authentication](#service-to-service-authentication)
   - [Environment variables](#environment-variables)
+- [MongoDB](#mongodb)
 - [Development helpers](#development-helpers)
   - [Proxy](#proxy)
 - [Docker](#docker)
@@ -77,6 +78,22 @@ The `start:watch` and `start:debug` scripts set `JWT_AUTH_BYPASS=true`, which sk
 
 With the bypass on, every request is authenticated as `BANK_DETAILS_ALLOWED_CALLER` (default `fcp-sfd-frontend`). `request.auth.credentials` has the same shape as a verified token (`token`, `sub` and `serviceName`), with `sub` set to `arn:aws:iam::000000000000:role/<BANK_DETAILS_ALLOWED_CALLER>`. The fake account id means it can't be mistaken for a real identity. A `JWT auth bypass is enabled` warning is logged at startup.
 
+The service connects to MongoDB at startup and won't start without it (see [MongoDB](#mongodb)). When you run the service on the host (outside Docker) with `npm run start:watch` or `npm run start:debug`, start only the shared MongoDB container:
+
+```bash
+docker compose up -d mongodb
+```
+
+`npm run docker:dev:d` would also start the service's own container on port `3010`, which clashes with the host process.
+
+The host process also needs this in your `.env`:
+
+```bash
+MONGO_URI=mongodb://127.0.0.1:27017/?directConnection=true
+```
+
+`directConnection=true` is needed because the local replica set advertises its member as `mongodb:27017`, a name that only resolves inside Docker. You don't need this when running the service with Docker Compose (see [Docker Compose](#docker-compose)), because `compose.yaml` sets `MONGO_URI` for the container.
+
 ### Testing
 
 To lint and test the application with coverage run:
@@ -88,6 +105,8 @@ npm test
 Use `npm run test:watch` for watch mode, or `npm run docker:test` to run the tests in a container.
 
 Tests are split into `test/unit/` (single modules, dependencies mocked) and `test/integration/narrow/` (the real server called through `server.inject()`, upstreams mocked). Both mirror `src/`. `test/setup.js` runs before each test file and mocks `fetch` globally.
+
+Narrow integration tests start the real server, so they need MongoDB. `npm run docker:test` starts its own short-lived MongoDB container. On the host, `npm test` uses the shared local container on port `27017`, so start it first with `npm run docker:dev:d`. Either way, tests use the dedicated `fcp-sfd-bank-details-test` database, never the application database.
 
 ### Production
 
@@ -183,6 +202,28 @@ client that has no proxy dispatcher would stop token verification working once d
 The service refuses to start if `CDP_JWT_ISSUER`, `CDP_JWT_JWKS_URI` or `AWS_ACCOUNT` are
 missing and the bypass is off, rather than starting up unprotected.
 
+## MongoDB
+
+The service connects to MongoDB when it starts and closes the connection when it stops. Startup fails if MongoDB can't be reached, and the connection string is never logged. Reads use the primary and writes use the default write concern (majority). This service never stores bank details in MongoDB; they stay in D365.
+
+| Variable         | Description                                                                                        |
+| :--------------- | :------------------------------------------------------------------------------------------------- |
+| `MONGO_URI`      | Connection string. Injected by CDP when deployed. Defaults to `mongodb://127.0.0.1:27017/`.        |
+| `MONGO_DATABASE` | Database name. Defaults to `fcp-sfd-bank-details`.                                                 |
+
+When deployed, CDP provides the TLS certificates through the secure context, and the connection uses them.
+
+Locally, every `fcp-sfd` service shares one MongoDB container (`fcp-sfd-mongodb-1`, a single-node replica set on port `27017`), and each service keeps its data in its own database. The `mongodb` service in `compose.yaml` and `compose.override.yaml` must stay identical to the one in [fcp-sfd-object-processor](https://github.com/DEFRA/fcp-sfd-object-processor). If they differ, whichever stack runs `up` last recreates the shared container.
+
+Connect from the host with:
+
+```bash
+mongosh mongodb://localhost:27017/fcp-sfd-bank-details
+```
+
+> [!WARNING]
+> `npm run docker:stop` removes the shared MongoDB container for every `fcp-sfd` service, and `npm run docker:stop:v` also deletes the shared `mongodb-data` volume, which holds every service's local data.
+
 ## Development helpers
 
 ### Proxy
@@ -217,6 +258,7 @@ A local environment with:
 
 - This service, available at `http://localhost:3010`, with the Node debugger on port `9233`.
 - [floci](https://floci.io) for local AWS emulation, available at `http://localhost:4566`.
+- MongoDB, shared with other `fcp-sfd` services, available at `mongodb://localhost:27017` (see [MongoDB](#mongodb)).
 
 | File | Purpose |
 | :--- | :------ |
@@ -231,7 +273,7 @@ A local environment with:
 | `npm run docker:build` | Build the images |
 | `npm run docker:dev` / `docker:dev:d` | Start the environment (attached / detached) |
 | `npm run docker:debug` | Start the environment, paused until a debugger attaches on port `9233` |
-| `npm run docker:stop` / `docker:stop:v` | Stop the environment (and remove volumes) |
+| `npm run docker:stop` / `docker:stop:v` | Stop the environment (and remove volumes). This includes the shared MongoDB container and its data; see [MongoDB](#mongodb) |
 | `npm run docker:test` | Run lint and tests in a container; coverage is written to `coverage/` |
 | `npm run docker:test:watch` | Run tests in watch mode in a container |
 

@@ -42,8 +42,9 @@ Keep dependencies flowing inward:
 
 - `src/index.js` starts the server. `src/api/index.js` builds the Hapi server and registers plugins; `src/api/router.js` registers the routes.
 - `src/api/v1/` holds versioned routes with thin handlers: validate input, call a service, shape the response. Build route paths from `config.get('baseUrl.v1')` (default `/api/v1`). Keep `/health` at the root for CDP platform health checks. Mirror versioned routes under `test/unit/api/v1/` and `test/integration/narrow/api/v1/`.
-- `src/api/common/helpers/` holds server helpers (start-server, fail-action, pulse, request logging and tracing). `src/plugins/` holds custom Hapi plugins such as `jwt-auth.js` and `local-auth.js`.
-- `src/config/index.js` is the single source of config (convict, strict), built from per-area files (`server.js`, `auth.js`, `logging.js`, `proxy.js`, `tracing.js`). Never read `process.env` elsewhere.
+- `src/api/common/helpers/` holds server helpers (start-server, fail-action, pulse, request logging and tracing). `src/plugins/` holds custom Hapi plugins such as `jwt-auth.js`, `local-auth.js` and `mongodb.js`.
+- `src/data/db.js` owns the MongoDB connection: the `mongodb` plugin connects at startup (with `server.secureContext`) and closes it on server stop. Get the database with `getDb()` from data-access modules, never from handlers. Never store bank details in MongoDB.
+- `src/config/index.js` is the single source of config (convict, strict), built from per-area files (`server.js`, `auth.js`, `database.js`, `logging.js`, `proxy.js`, `tracing.js`). Never read `process.env` elsewhere.
 - Business logic belongs in `src/services/`; calls to D365, CRM or other upstreams belong in dedicated client modules with timeouts, retries and token handling. Never call upstreams from handlers.
 - Keep D365/CRM response shapes at the client boundary. Map them to domain objects before they reach routes, so upstream changes don't leak into the API contract.
 - Long-running or asynchronous work (such as change requests and case creation) should be decoupled via queues rather than done inline in a request.
@@ -70,6 +71,7 @@ Keep dependencies flowing inward:
 - Vitest globals are off: import `describe`, `test`, `expect` and `vi` from `vitest`.
 - Cover the happy path, validation failure, auth failure and upstream failure (timeouts, 4xx/5xx) for every route.
 - Mock outbound calls (`fetchMock` is set up in `test/setup.js`); never hit real D365 or CRM in tests.
+- `createServer()` connects to MongoDB, so narrow tests need a real one: `npm run docker:test` starts its own, and host runs use the shared local container on port 27017. Tests use the `fcp-sfd-bank-details-test` database via `test/helpers/mongo.js`; mock `src/data/db.js` in unit tests.
 - `vitest.config.js` sets `JWT_AUTH_BYPASS=true`, so `createServer()` selects the local auth plugin. Test rejected-caller behaviour against the real strategy rather than assuming the bypass.
 - Coverage must stay **at or above 90%** (SonarCloud quality gate).
 

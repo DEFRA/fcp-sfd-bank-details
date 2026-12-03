@@ -1,4 +1,8 @@
 name: fcp-sfd-bank-details-test
+# compose.override.yaml isn't used here, so this stack runs on its own default network with
+# its own MongoDB container and no published ports. Tests can't reach the shared local
+# MongoDB or another stack's `mongodb`, and vitest.config.js points them at a dedicated
+# test database.
 services:
   fcp-sfd-bank-details:
     container_name: fcp-sfd-bank-details-test

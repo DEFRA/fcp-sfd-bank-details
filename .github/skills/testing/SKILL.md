@@ -20,6 +20,19 @@ description: Testing standards and conventions for this project. Use when writin
 - Shared test helpers go in `test/helpers/` and shared fixtures in `test/mocks/`. Create these folders when the first file needs them.
 - `test/setup.js` runs before every test file. Fetch is mocked globally there by `vitest-fetch-mock` (`fetchMock`). Never call real D365, CRM or AWS services.
 
+## MongoDB
+
+- `createServer()` connects to MongoDB, so narrow integration tests need a real instance:
+  - `npm run docker:test` starts its own short-lived MongoDB on an isolated network.
+  - On the host, `npm test` uses the shared local container on port `27017`. Start it with `npm run docker:dev:d`.
+- `vitest.config.js` points tests at the dedicated `fcp-sfd-bank-details-test` database. Never point tests at the application database or a CDP environment.
+- Unit tests mock `src/data/db.js` (`vi.mock`) rather than connecting.
+- To read or seed data in a narrow test, use `test/helpers/mongo.js`:
+  - `connectTestDb()` in `beforeAll` returns the test database.
+  - `clearCollections('name', ...)` in `beforeEach` empties only the collections you name. It refuses to run unless the database is `fcp-sfd-bank-details-test` on a local host.
+  - `closeTestDb()` in `afterAll`, alongside `server.stop()`.
+- Only clear collections your test owns. Never drop the database: the local container is shared with other `fcp-sfd` services.
+
 ## What to cover
 
 - Every route: happy path, validation failure, auth failure.
