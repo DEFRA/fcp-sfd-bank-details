@@ -12,8 +12,8 @@ const logger = createLogger()
 
 // Set by connectDb() and cleared by closeDb(). Nothing connects when this module is imported.
 const mongo = {
-  client: undefined,
-  db: undefined
+  client: null,
+  db: null
 }
 
 /**
@@ -79,8 +79,8 @@ export const connectDb = async (secureContext) => {
 export const closeDb = async () => {
   const { client } = mongo
 
-  mongo.client = undefined
-  mongo.db = undefined
+  mongo.client = null
+  mongo.db = null
 
   if (!client) {
     return
