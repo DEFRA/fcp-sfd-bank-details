@@ -211,7 +211,7 @@ The service connects to MongoDB when it starts and closes the connection when it
 | `MONGO_URI`      | Connection string. Injected by CDP when deployed. Defaults to `mongodb://127.0.0.1:27017/`.        |
 | `MONGO_DATABASE` | Database name. Defaults to `fcp-sfd-bank-details`.                                                 |
 
-When deployed, CDP provides the TLS certificates through the secure context, and the connection uses them.
+When deployed, CDP provides the TLS certificates through the secure context, and the connection uses them. CDP authenticates with IAM (`authMechanism=MONGODB-AWS` in the injected `MONGO_URI`), using the service's task role. The MongoDB driver needs the optional `@aws-sdk/credential-providers` package for this, so keep it in `dependencies`; without it the service can't connect in CDP, even though local MongoDB (which has no authentication) still works.
 
 Locally, every `fcp-sfd` service shares one MongoDB container (`fcp-sfd-mongodb-1`, a single-node replica set on port `27017`), and each service keeps its data in its own database. The `mongodb` service in `compose.yaml` and `compose.override.yaml` must stay identical to the one in [fcp-sfd-object-processor](https://github.com/DEFRA/fcp-sfd-object-processor). If they differ, whichever stack runs `up` last recreates the shared container.
 
