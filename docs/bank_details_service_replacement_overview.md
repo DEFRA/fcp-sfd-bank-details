@@ -19,10 +19,10 @@ Bringing it in-house lets us manage bank details better and keep the code mainta
 ## 2. Scope and constraints
 
 - **D365 Finance and CRM (Dataverse) remain the systems of record.** This service is the integration and orchestration layer. It does not replace the finance or CRM systems.
-- **Platform:** CDP, built on the standard CDP Node.js/Hapi backend template. The service holds no state of its own.
+- **Platform:** CDP, built on the standard CDP Node.js/Hapi backend template. The service connects to a CDP-provisioned MongoDB database to track its own processing state (such as change requests in progress). D365 and CRM remain the source of truth for business data.
 - **Callers:** the external frontend, `fcp-sfd-frontend`. Service-to-service auth follows CDP guidance (AWS STS WebIdentity tokens), not shared secrets.
 - **No legacy compatibility.** The existing service keeps serving its current consumers until it is retired by its owners. This service has no old API contract to preserve and no migration to build.
-- **Sensitive data.** Full bank account details are only held in D365. This service should not persist them, and must never log them.
+- **Sensitive data.** Full bank account details are only held in D365. This service must not persist them, including in MongoDB, and must never log them.
 
 ## 3. What the current service does (high level)
 

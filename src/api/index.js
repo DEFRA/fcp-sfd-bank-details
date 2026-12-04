@@ -8,6 +8,8 @@ import { pulse } from './common/helpers/pulse.js'
 import { requestTracing } from './common/helpers/request-tracing.js'
 import { jwtAuth } from '../plugins/jwt-auth.js'
 import { localAuth } from '../plugins/local-auth.js'
+import { mongoDb } from '../plugins/mongodb.js'
+import { closeDb } from '../data/db.js'
 import { metrics } from '@defra/cdp-metrics'
 
 const getAuthPlugin = () => {
@@ -55,18 +57,28 @@ export const createServer = async () => {
   // requestLogger  - automatically logs incoming requests
   // requestTracing - trace header logging and propagation
   // secureContext  - loads CA certificates from environment config
+  // mongoDb        - connects to MongoDB using the secure context, closes it on stop
   // pulse          - provides shutdown handlers
   // jwtAuth / localAuth - verifies JWTs or uses the local-only bypass
   // router         - routes used in the app
-  await server.register([
-    requestLogger,
-    requestTracing,
-    metrics,
-    secureContext,
-    pulse,
-    getAuthPlugin(),
-    router
-  ])
+  const authPlugin = getAuthPlugin()
+
+  try {
+    await server.register([
+      requestLogger,
+      requestTracing,
+      metrics,
+      secureContext,
+      mongoDb,
+      pulse,
+      authPlugin,
+      router
+    ])
+  } catch (err) {
+    // The server is never returned, so nothing would stop it and close the connection.
+    await closeDb()
+    throw err
+  }
 
   return server
 }

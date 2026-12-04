@@ -2,6 +2,12 @@
 import { vi, describe, test, expect, beforeAll, afterAll } from 'vitest'
 import hapi from '@hapi/hapi'
 
+// Things we need to mock
+vi.mock('../../../../../src/data/db.js', () => ({
+  connectDb: vi.fn(),
+  closeDb: vi.fn()
+}))
+
 describe('#startServer', () => {
   let createServerSpy
   let hapiServerSpy
@@ -24,10 +30,12 @@ describe('#startServer', () => {
 
   describe('When server starts', () => {
     test('Should start up server as expected', async () => {
-      await startServerImport.startServer()
+      const server = await startServerImport.startServer()
 
       expect(createServerSpy).toHaveBeenCalled()
       expect(hapiServerSpy).toHaveBeenCalled()
+
+      await server.stop()
     })
   })
 
@@ -38,6 +46,17 @@ describe('#startServer', () => {
       await expect(startServerImport.startServer()).rejects.toThrow(
         'Server failed to start'
       )
+    })
+
+    test('Should stop the server so its MongoDB connection is closed', async () => {
+      const server = {
+        start: vi.fn().mockRejectedValue(new Error('Port in use')),
+        stop: vi.fn()
+      }
+      createServerSpy.mockResolvedValue(server)
+
+      await expect(startServerImport.startServer()).rejects.toThrow('Port in use')
+      expect(server.stop).toHaveBeenCalledTimes(1)
     })
   })
 })

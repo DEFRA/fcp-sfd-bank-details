@@ -22,8 +22,17 @@ services:
     networks:
       - fcp-sfd
 
+  mongodb:
+    ports:
+      - '27017:27017'
+    networks:
+      - fcp-sfd
+    volumes:
+      - mongodb-data:/data
+
 volumes:
   floci-data:
+  mongodb-data:
 
 networks:
   fcp-sfd:
