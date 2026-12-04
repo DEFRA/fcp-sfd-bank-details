@@ -34,7 +34,14 @@ jobs:
 
       # Ensure tests pass. Add more checks if required
       - run: npm ci
-      - run: npm test
+
+      # Tests run in Docker Compose so the narrow integration tests get a real MongoDB.
+      # The container runs as a different user, so it needs write access to the coverage mount
+      - name: Run Tests
+        run: |
+          mkdir -p coverage
+          chmod -R a+rw coverage
+          npm run docker:test
 
       - name: SonarCloud Scan
         if: github.actor != 'dependabot[bot]'
