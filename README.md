@@ -106,7 +106,7 @@ Use `npm run test:watch` for watch mode, or `npm run docker:test` to run the tes
 
 Tests are split into `test/unit/` (single modules, dependencies mocked) and `test/integration/narrow/` (the real server called through `server.inject()`, upstreams mocked). Both mirror `src/`. `test/setup.js` runs before each test file and mocks `fetch` globally.
 
-Narrow integration tests start the real server, so they need MongoDB. `npm run docker:test` starts its own short-lived MongoDB container. On the host, `npm test` uses the shared local container on port `27017`, so start it first with `npm run docker:dev:d`. Either way, tests use the dedicated `fcp-sfd-bank-details-test` database, never the application database.
+Narrow integration tests start the real server, so they need MongoDB. `npm run docker:test` starts its own short-lived MongoDB container and removes it once the tests finish. On the host, `npm test` uses the shared local container on port `27017`, so start it first with `npm run docker:dev:d`. Either way, tests use the dedicated `fcp-sfd-bank-details-test` database, never the application database.
 
 ### Production
 
@@ -274,7 +274,9 @@ A local environment with:
 | `npm run docker:dev` / `docker:dev:d` | Start the environment (attached / detached) |
 | `npm run docker:debug` | Start the environment, paused until a debugger attaches on port `9233` |
 | `npm run docker:stop` / `docker:stop:v` | Stop the environment (and remove volumes). This includes the shared MongoDB container and its data; see [MongoDB](#mongodb) |
-| `npm run docker:test` | Run lint and tests in a container; coverage is written to `coverage/` |
+| `npm run docker:test` | Run lint and tests in a container; coverage is written to `coverage/`. When the tests finish, pass or fail, the test stack (containers, network and volumes) is torn down |
+| `npm run docker:test:up` | Run the tests and leave the test stack running. Use `docker:test` unless you need to inspect the containers afterwards |
+| `npm run docker:test:down` | Tear down the test stack |
 | `npm run docker:test:watch` | Run tests in watch mode in a container |
 
 The service runs with nodemon, so changes in `src/` restart it. Compose sets `ENVIRONMENT=local` and `JWT_AUTH_BYPASS=true`, so protected endpoints can be called without a JWT locally.
