@@ -24,8 +24,10 @@
     "security-audit": "npm audit --audit-level=critical",
     "setup:husky": "node -e \"try { (await import('husky')).default() } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e }\" --input-type module",
     "start": "NODE_ENV=production node . --env-file-if-exists=.env",
-    "start:debug": "AWS_EMF_ENVIRONMENT=Local NODE_ENV=development JWT_AUTH_BYPASS=true nodemon --watch src --exec 'node --inspect-brk=0.0.0.0 --env-file-if-exists=.env src/index.js'",
-    "start:watch": "AWS_EMF_ENVIRONMENT=Local NODE_ENV=development JWT_AUTH_BYPASS=true nodemon --watch src --exec 'node --inspect=0.0.0.0 --env-file-if-exists=.env src/index.js'",
+    "start:debug": "AWS_EMF_ENVIRONMENT=Local NODE_ENV=development JWT_AUTH_BYPASS=true nodemon --watch src --exec 'node --inspect-brk --env-file-if-exists=.env src/index.js'",
+    "start:debug:docker": "AWS_EMF_ENVIRONMENT=Local NODE_ENV=development JWT_AUTH_BYPASS=true nodemon --watch src --exec 'node --inspect-brk=0.0.0.0 --env-file-if-exists=.env src/index.js'",
+    "start:watch": "AWS_EMF_ENVIRONMENT=Local NODE_ENV=development JWT_AUTH_BYPASS=true nodemon --watch src --exec 'node --inspect --env-file-if-exists=.env src/index.js'",
+    "start:watch:docker": "AWS_EMF_ENVIRONMENT=Local NODE_ENV=development JWT_AUTH_BYPASS=true nodemon --watch src --exec 'node --inspect=0.0.0.0 --env-file-if-exists=.env src/index.js'",
     "test": "npm run lint && TZ=UTC vitest run --coverage",
     "test:watch": "TZ=UTC vitest"
   },

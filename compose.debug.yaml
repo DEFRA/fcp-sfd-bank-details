@@ -1,3 +1,3 @@
 services:
   fcp-sfd-bank-details:
-    command: npm run start:debug
+    command: npm run start:debug:docker
