@@ -3,7 +3,7 @@ services:
   fcp-sfd-bank-details:
     ports:
       - '3010:3010'
-      - '9233:9229'
+      - '127.0.0.1:9233:9229'
     volumes:
       - ./src:/home/node/src
       - ./package.json:/home/node/package.json
