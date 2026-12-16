@@ -15,24 +15,23 @@ const logger = createLogger()
  *
  * @param {import('mongodb').Collection} collection - Collection to index
  * @param {import('mongodb').IndexSpecification} key - Indexed fields and their sort directions
- * @param {import('mongodb').CreateIndexesOptions & { name: string }} options - Index options,
- * including its name
+ * @param {import('mongodb').IndexOptions & { name: string }} indexOptions - Index options, including its name
  * @returns {Promise<void>}
  * @throws {Error} If the index cannot be created. The error never carries the driver's message
  */
-export const createIndex = async (collection, key, options) => {
+export const createIndex = async (collection, key, indexOptions) => {
   try {
-    await collection.createIndex(key, options)
+    await collection.createIndex(key, indexOptions, {})
   } catch (err) {
     logger.error(
-      buildMongoIndexFailedLog(collection.collectionName, options.name, err),
+      buildMongoIndexFailedLog(collection.collectionName, indexOptions.name, err),
       'Failed to create MongoDB index'
     )
-    throw new Error(`Failed to create MongoDB index ${options.name}`)
+    throw new Error(`Failed to create MongoDB index ${indexOptions.name}`)
   }
 
   logger.info(
-    buildMongoIndexReadyLog(collection.collectionName, options.name),
+    buildMongoIndexReadyLog(collection.collectionName, indexOptions.name),
     'MongoDB index ready'
   )
 }

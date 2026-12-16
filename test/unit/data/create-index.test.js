@@ -15,13 +15,13 @@ const buildCollection = () => ({
 })
 
 describe('createIndex', () => {
-  test('should create the index with its key and options', async () => {
+  test('should pass index options separately from MongoDB command options', async () => {
     const collection = buildCollection()
     const options = { name: 'mock_index', unique: true, partialFilterExpression: { locked: true } }
 
     await createIndex(collection, { sbi: 1 }, options)
 
-    expect(collection.createIndex).toHaveBeenCalledWith({ sbi: 1 }, options)
+    expect(collection.createIndex).toHaveBeenCalledWith({ sbi: 1 }, options, {})
   })
 
   test('should log the collection and index name when the index is ready', async () => {
