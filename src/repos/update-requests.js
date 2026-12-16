@@ -10,7 +10,9 @@ const getUpdateRequestsCollection = () =>
 
 /**
  * Inserts an update request or identifies an idempotent replay or SBI lock conflict.
- * Created and replayed requests include the account type but not the account details.
+ * The stored document includes the bank account for DAL processing. The returned request
+ * omits it, matching replays and findUpdateRequestByRequestId. The variant name is stored
+ * separately as accountType so it survives removal of the account after DAL processing.
  *
  * @param {object} request - The validated update request submitted by a caller
  * @param {string} request.requestId - The caller-provided idempotency key
