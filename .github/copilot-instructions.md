@@ -43,7 +43,7 @@ Keep dependencies flowing inward:
 - `src/index.js` starts the server. `src/api/index.js` builds the Hapi server and registers plugins; `src/api/router.js` registers the routes.
 - `src/api/v1/` holds versioned routes with thin handlers: validate input, call a service, shape the response. Build route paths from `config.get('baseUrl.v1')` (default `/api/v1`). Keep `/health` at the root for CDP platform health checks. Mirror versioned routes under `test/unit/api/v1/` and `test/integration/narrow/api/v1/`.
 - `src/api/common/helpers/` holds server helpers (start-server, fail-action, pulse, request logging and tracing). `src/plugins/` holds custom Hapi plugins such as `jwt-auth.js`, `local-auth.js` and `mongodb.js`.
-- `src/data/db.js` owns the MongoDB connection: the `mongodb` plugin connects at startup (with `server.secureContext`) and closes it on server stop. Get the database with `getDb()` from data-access modules, never from handlers. Never store bank details in MongoDB.
+- `src/data/db.js` owns the MongoDB connection: the `mongodb` plugin connects at startup (with `server.secureContext`) and closes it on server stop. After connecting, the plugin creates each collection's indexes: define them in `src/data/indexes/<collection>.js` with the shared `createIndex` helper (`src/data/create-index.js`), which stops startup if an index can't be created. Get the database with `getDb()` from data-access modules, never from handlers. Never store bank details in MongoDB.
 - `src/config/index.js` is the single source of config (convict, strict), built from per-area files (`server.js`, `auth.js`, `database.js`, `logging.js`, `proxy.js`, `tracing.js`). Never read `process.env` elsewhere.
 - Business logic belongs in `src/services/`; calls to D365, CRM or other upstreams belong in dedicated client modules with timeouts, retries and token handling. Never call upstreams from handlers.
 - Keep D365/CRM response shapes at the client boundary. Map them to domain objects before they reach routes, so upstream changes don't leak into the API contract.
@@ -61,7 +61,7 @@ Keep dependencies flowing inward:
 - Log with the shared logger, never `console`. **Never log bank details (account name, number, sort code) or other PII**, and don't log full upstream payloads. The `log.redact` paths in `src/config/logging.js` are a backstop, not a reason to log sensitive values.
 - No real data, secrets or credentials in code, tests or fixtures; use obviously fake values.
 - Use named constants rather than magic values; no commented-out code; JSDoc on exported functions.
-- New config needs `doc`, `format`, `default` and `env` in the matching `src/config/*.js` file (add a new area file and spread it into `src/config/index.js` if none fits).
+- New config needs `doc`, `format`, `default` and `env` in the matching `src/config/*.js` file (add a new area file and spread it into `src/config/index.js` if none fits). Collection names (`mongo.collections.*`) are the exception: they're the same in every environment, so give them `doc`, `format` and `default` only, as `fcp-sfd-object-processor` does.
 - Pin exact dependency versions and check `npm audit`. Don't introduce alternative frameworks (Express, Jest, dotenv).
 
 ## Testing

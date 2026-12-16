@@ -12,6 +12,13 @@ export const databaseConfig = {
       format: String,
       default: 'fcp-sfd-bank-details',
       env: 'MONGO_DATABASE'
+    },
+    collections: {
+      updateRequests: {
+        doc: 'MongoDB collection for bank detail update requests',
+        format: String,
+        default: 'updateRequests'
+      }
     }
   }
 }

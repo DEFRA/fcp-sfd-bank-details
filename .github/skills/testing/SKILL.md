@@ -30,6 +30,7 @@ description: Testing standards and conventions for this project. Use when writin
 - To read or seed data in a narrow test, use `test/helpers/mongo.js`:
   - `connectTestDb()` in `beforeAll` returns the test database.
   - `clearCollections('name', ...)` in `beforeEach` empties only the collections you name. It refuses to run unless the database is `fcp-sfd-bank-details-test` on a local host.
+  - `dropCollections('name', ...)` drops the named collections and their indexes, with the same safety check. Use it before `createServer()` when a test must see what startup creates, such as indexes.
   - `closeTestDb()` in `afterAll`, alongside `server.stop()`.
 - Only clear collections your test owns. Never drop the database: the local container is shared with other `fcp-sfd` services.
 
