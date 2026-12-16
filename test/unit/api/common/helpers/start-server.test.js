@@ -3,9 +3,13 @@ import { vi, describe, test, expect, beforeAll, afterAll } from 'vitest'
 import hapi from '@hapi/hapi'
 
 // Things we need to mock
+const mockSetupUpdateRequestIndexes = vi.fn()
 vi.mock('../../../../../src/data/db.js', () => ({
   connectDb: vi.fn(),
   closeDb: vi.fn()
+}))
+vi.mock('../../../../../src/data/indexes/update-requests.js', () => ({
+  setupUpdateRequestIndexes: mockSetupUpdateRequestIndexes
 }))
 
 describe('#startServer', () => {

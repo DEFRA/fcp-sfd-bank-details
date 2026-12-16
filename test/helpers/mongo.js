@@ -73,6 +73,26 @@ export const clearCollections = async (...collectionNames) => {
 }
 
 /**
+ * Drops the named collections of the test database, including their indexes. Use it when a
+ * test needs to see what the service creates from scratch. Name only collections the test
+ * file owns.
+ *
+ * @param {...string} collectionNames - Collections to drop
+ * @returns {Promise<void>}
+ */
+export const dropCollections = async (...collectionNames) => {
+  if (collectionNames.length === 0) {
+    throw new Error('Name the collections to drop')
+  }
+
+  const db = await connectTestDb()
+
+  await Promise.all(
+    collectionNames.map((name) => db.collection(name).drop())
+  )
+}
+
+/**
  * Closes the test-only connection. Call it in `afterAll`.
  *
  * @returns {Promise<void>}

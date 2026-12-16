@@ -3,9 +3,13 @@ import { describe, expect, test, vi } from 'vitest'
 // Things we need to mock
 const mockConnectDb = vi.fn()
 const mockCloseDb = vi.fn()
+const mockSetupUpdateRequestIndexes = vi.fn()
 vi.mock('../../../src/data/db.js', () => ({
   connectDb: mockConnectDb,
   closeDb: mockCloseDb
+}))
+vi.mock('../../../src/data/indexes/update-requests.js', () => ({
+  setupUpdateRequestIndexes: mockSetupUpdateRequestIndexes
 }))
 
 const mockRegisterRouter = vi.fn()

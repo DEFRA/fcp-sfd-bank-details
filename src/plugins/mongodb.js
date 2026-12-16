@@ -1,7 +1,9 @@
 import { closeDb, connectDb } from '../data/db.js'
+import { setupUpdateRequestIndexes } from '../data/indexes/update-requests.js'
 
 /**
- * Connects to MongoDB when the server is created and closes the connection when it stops.
+ * Connects to MongoDB and waits for the update request indexes before the server can start.
+ * Registration fails if MongoDB cannot enforce the request ID and SBI uniqueness rules.
  *
  * Register after the secure context plugin: `server.secureContext` holds the CDP CA
  * certificates that the TLS connection to CDP MongoDB relies on.
@@ -14,6 +16,7 @@ export const mongoDb = {
     name: 'mongodb',
     register: async (server) => {
       await connectDb(server.secureContext)
+      await setupUpdateRequestIndexes()
 
       server.ext('onPostStop', closeDb)
     }
