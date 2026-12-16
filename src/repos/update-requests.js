@@ -10,7 +10,9 @@ const getUpdateRequestsCollection = () =>
 
 /**
  * Inserts an update request or identifies an idempotent replay or SBI lock conflict.
- * Stores the variant name separately so it survives removal of the sensitive account after DAL processing.
+ * The stored document includes the bank account for DAL processing. The returned request
+ * omits it, matching replays and findUpdateRequestByRequestId. The variant name is stored
+ * separately as accountType so it survives removal of the account after DAL processing.
  *
  * @param {object} request - The validated update request submitted by a caller
  * @param {string} request.requestId - The caller-provided idempotency key
@@ -29,7 +31,6 @@ export const insertUpdateRequest = async (request) => {
     sbi: request.sbi,
     crn: request.crn,
     sourceSystem: request.sourceSystem,
-    account: request.account,
     accountType,
     status: UPDATE_REQUEST_STATUS.DAL_PENDING,
     locked: true,
@@ -44,7 +45,7 @@ export const insertUpdateRequest = async (request) => {
   const collection = getUpdateRequestsCollection()
 
   try {
-    const { insertedId } = await collection.insertOne(updateRequest)
+    const { insertedId } = await collection.insertOne({ ...updateRequest, account: request.account })
 
     return {
       result: 'created',

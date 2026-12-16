@@ -51,9 +51,13 @@ describe('update request repository', () => {
       const result = await insertUpdateRequest(request)
       const stored = mockCollection.insertOne.mock.calls[0][0]
 
-      expect(result).toEqual({
-        result: 'created',
-        updateRequest: { ...stored, _id: 'mock-inserted-id' }
+      expect(result.result).toBe('created')
+      expect(result.updateRequest).not.toHaveProperty('account')
+      expect(result.updateRequest).toMatchObject({
+        _id: 'mock-inserted-id',
+        requestId: request.requestId,
+        accountType: 'ukBusiness',
+        status: UPDATE_REQUEST_STATUS.DAL_PENDING
       })
       expect(stored).toMatchObject({
         ...request,
