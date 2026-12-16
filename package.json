@@ -70,10 +70,10 @@
       "joi": "18.3.1"
     },
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "11.0.9"
+      "minimatch": "11.0.10"
     },
     "nodemon": {
-      "minimatch": "11.0.9"
+      "minimatch": "11.0.10"
     }
   }
 }
