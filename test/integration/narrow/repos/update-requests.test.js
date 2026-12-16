@@ -75,7 +75,8 @@ describe('update request repository with a real MongoDB', () => {
     })
     expect(stored.createdAt).toEqual(stored.nextAttemptAt)
     expect(stored.updatedAt).toEqual(stored.nextAttemptAt)
-    expect(result.updateRequest).toEqual(stored)
+    expect(result.updateRequest).not.toHaveProperty('account')
+    expect(result.updateRequest).toEqual(await findUpdateRequestByRequestId(stored.requestId))
   })
 
   test('should return the existing request when the request ID is replayed', async () => {
